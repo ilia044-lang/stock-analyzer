@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+<script>
+// Served under a path (the phone server: https://<address>/stocks/): add it to this page's own requests and links,
+// which are written from the site root ("/analyze", href="/"). Directly at the root this does nothing.
+(function () {
+  var B = location.pathname.indexOf("/stocks") === 0 ? "/stocks" : "";
+  window.SITE_BASE = B;
+  if (!B) return;
+  var fix = function (u) { return typeof u === "string" && u.charAt(0) === "/" && u.charAt(1) !== "/" && u.indexOf(B + "/") !== 0 && u !== B ? B + u : u; };
+  var f = window.fetch;
+  window.fetch = function (u, o) { return f.call(this, fix(u), o); };
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("a[href^='/']").forEach(function (a) { a.setAttribute("href", fix(a.getAttribute("href"))); });
+  });
+})();
+</script>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>היסטוריית תיק השקעות</title>
